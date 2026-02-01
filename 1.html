@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admissions Command Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Smooth transitions */
+        .progress-bar { transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); }
+        .dial-needle { transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1); transform-origin: bottom center; }
+        
+        /* Custom range slider styling */
+        input[type=range] {
+            -webkit-appearance: none; 
+            background: transparent; 
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px; width: 16px;
+            border-radius: 50%;
+            background: #3b82f6;
+            margin-top: -6px; 
+            cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 4px;
+            cursor: pointer; background: #e2e8f0;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen p-4 lg:p-8 flex justify-center">
+
+    <div class="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <div class="lg:col-span-4 bg-white rounded-2xl shadow-xl border border-slate-200 h-fit overflow-hidden">
+            <div class="bg-slate-50 p-6 border-b border-slate-200">
+                <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fas fa-user-edit text-blue-600"></i> Applicant Data
+                </h2>
+                <p class="text-xs text-slate-500 mt-1">Configure profile & strategy.</p>
+            </div>
+
+            <form id="calcForm" oninput="calculateAll()" class="p-6 space-y-8">
+                
+                <div class="space-y-4">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest border-b border-slate-100 pb-2">Academics</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600 block mb-1">GPA (UW)</label>
+                            <input type="number" id="gpa" step="0.01" max="4.0" value="3.85" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600 block mb-1">SAT / ACT</label>
+                            <input type="number" id="sat" step="10" max="1600" value="1480" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest border-b border-slate-100 pb-2">Course Rigor</h3>
+                    <div>
+                        <div class="flex justify-between text-xs mb-2">
+                            <span class="text-slate-500">School Offers</span>
+                            <span id="apOfferedVal" class="font-bold text-slate-700">20 APs</span>
+                        </div>
+                        <input type="range" id="apOffered" min="1" max="30" value="20" class="w-full">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs mb-2">
+                            <span class="text-slate-500">Student Took</span>
+                            <span id="apTakenVal" class="font-bold text-blue-600">8 APs</span>
+                        </div>
+                        <input type="range" id="apTaken" min="0" max="25" value="8" class="w-full">
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest border-b border-slate-100 pb-2">Extracurriculars</h3>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-2">Highest Achievement Tier</label>
+                        <select id="ecTier" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="10">Tier 1: National/Int'l (Ranked)</option>
+                            <option value="8">Tier 2: State/Regional Leader</option>
+                            <option value="6" selected>Tier 3: School Leader (Captain)</option>
+                            <option value="4">Tier 4: Club Member/Volunteer</option>
+                        </select>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs mb-2">
+                            <span class="text-slate-500">Leadership Roles</span>
+                            <span id="rolesVal" class="font-bold text-slate-700">2 Roles</span>
+                        </div>
+                        <input type="range" id="roles" min="0" max="10" value="2" class="w-full">
+                    </div>
+                </div>
+
+                <div class="bg-blue-50 rounded-xl p-4 border border-blue-100 space-y-4">
+                    <h3 class="text-xs font-bold text-blue-500 uppercase tracking-widest flex items-center gap-1">
+                        <i class="fas fa-chess"></i> Strategy & Hooks
+                    </h3>
+                    
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">Intended Major</label>
+                        <select id="major" class="w-full p-2 bg-white border border-blue-200 rounded-lg text-xs font-medium">
+                            <option value="0.85">CS / Engineering (Hyper-Competitive)</option>
+                            <option value="0.90">Business / Finance (Very Competitive)</option>
+                            <option value="1.0" selected>Humanities / Social Sci (Standard)</option>
+                            <option value="1.1">Niche / Undersubscribed (Boost)</option>
+                        </select>
+                    </div>
+
+                    <div class="pt-1">
+                        <label class="flex items-center gap-2 cursor-pointer group">
+                            <input type="checkbox" id="isED" class="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
+                            <span class="text-xs font-bold text-slate-700 group-hover:text-blue-700 transition">Apply Early Decision (ED)</span>
+                        </label>
+                    </div>
+
+                    <div class="space-y-2 pt-2 border-t border-blue-200/50">
+                        <p class="text-[10px] uppercase font-bold text-slate-400">Institutional Priorities</p>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="hookAthlete" class="w-4 h-4 text-blue-600 rounded border-gray-300">
+                            <span class="text-xs text-slate-600">Recruited Athlete (+20%)</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="hookLegacy" class="w-4 h-4 text-blue-600 rounded border-gray-300">
+                            <span class="text-xs text-slate-600">Legacy (+5%)</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="hookFGLI" class="w-4 h-4 text-blue-600 rounded border-gray-300">
+                            <span class="text-xs text-slate-600">First-Gen Student (+8%)</span>
+                        </label>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+
+        <div class="lg:col-span-8 flex flex-col gap-6">
+            
+            <div class="bg-slate-900 text-white rounded-2xl p-8 relative overflow-hidden shadow-2xl min-h-[220px] flex flex-col justify-center">
+                <div class="absolute right-0 top-0 w-96 h-96 bg-blue-600 rounded-full mix-blend-overlay filter blur-3xl opacity-20 -translate-y-1/2 translate-x-1/4"></div>
+                <div class="absolute left-0 bottom-0 w-64 h-64 bg-emerald-500 rounded-full mix-blend-overlay filter blur-3xl opacity-10 translate-y-1/3 -translate-x-1/4"></div>
+
+                <div class="relative z-10 flex flex-col md:flex-row items-center md:items-end justify-between gap-6">
+                    <div class="text-center md:text-left">
+                        <h2 class="text-slate-400 text-xs font-bold uppercase tracking-[0.2em] mb-2">Admissions Probability</h2>
+                        <div class="flex items-baseline gap-1 justify-center md:justify-start">
+                            <span id="finalScore" class="text-7xl font-bold tracking-tight">--</span>
+                            <span class="text-3xl text-slate-500 font-light">%</span>
+                        </div>
+                        <div id="verdictBadge" class="inline-block mt-3 px-3 py-1 bg-slate-800 rounded-full text-xs font-semibold text-slate-300 border border-slate-700">
+                            Calculating...
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <div id="edPill" class="hidden flex-col items-center bg-purple-500/20 border border-purple-500/30 p-3 rounded-xl backdrop-blur-sm">
+                            <i class="fas fa-bolt text-purple-400 text-xl mb-1"></i>
+                            <span class="text-[10px] font-bold text-purple-200 uppercase">ED Boost</span>
+                        </div>
+                        <div id="hookPill" class="hidden flex-col items-center bg-yellow-500/20 border border-yellow-500/30 p-3 rounded-xl backdrop-blur-sm">
+                            <i class="fas fa-crown text-yellow-400 text-xl mb-1"></i>
+                            <span class="text-[10px] font-bold text-yellow-200 uppercase">Hooked</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex items-center gap-6">
+                    <div class="relative w-28 h-16 overflow-hidden flex-shrink-0">
+                        <div class="absolute top-0 left-0 w-28 h-28 rounded-full border-[12px] border-slate-100"></div>
+                        <div id="gpaNeedle" class="dial-needle absolute bottom-0 left-1/2 w-1 h-[56px] bg-slate-800 -translate-x-1/2 origin-bottom shadow-lg" style="transform: rotate(-90deg);"></div>
+                        <div class="absolute bottom-0 left-1/2 w-4 h-4 bg-slate-900 rounded-full -translate-x-1/2 translate-y-1/2"></div>
+                    </div>
+                    <div>
+                        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">GPA Percentile</h3>
+                        <div class="text-2xl font-bold text-slate-800"><span id="gpaPercentile">--</span>th</div>
+                        <p class="text-xs text-slate-500">National Rank</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex items-center gap-6">
+                    <div class="relative w-28 h-16 overflow-hidden flex-shrink-0">
+                        <div class="absolute top-0 left-0 w-28 h-28 rounded-full border-[12px] border-slate-100"></div>
+                        <div id="satNeedle" class="dial-needle absolute bottom-0 left-1/2 w-1 h-[56px] bg-blue-600 -translate-x-1/2 origin-bottom shadow-lg" style="transform: rotate(-90deg);"></div>
+                        <div class="absolute bottom-0 left-1/2 w-4 h-4 bg-blue-700 rounded-full -translate-x-1/2 translate-y-1/2"></div>
+                    </div>
+                    <div>
+                        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Test Percentile</h3>
+                        <div class="text-2xl font-bold text-slate-800"><span id="satPercentile">--</span>th</div>
+                        <p class="text-xs text-slate-500">Standardized Rank</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 relative overflow-hidden">
+                    <h3 class="text-slate-400 font-bold text-[10px] uppercase tracking-wider mb-2">Academic Index (AI)</h3>
+                    <div class="flex items-end gap-2 mb-3">
+                        <span id="aiScore" class="text-3xl font-bold text-slate-800">--</span>
+                        <span class="text-xs text-slate-400 mb-1">/ 240</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-1.5 rounded-full mb-3 overflow-hidden">
+                        <div id="aiBar" class="bg-blue-600 h-full rounded-full progress-bar" style="width: 0%"></div>
+                    </div>
+                    <p class="text-xs text-slate-500">Goal: 220+ for Top 20s</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 relative overflow-hidden">
+                    <h3 class="text-slate-400 font-bold text-[10px] uppercase tracking-wider mb-2">Course Rigor</h3>
+                    <div class="flex items-end gap-2 mb-3">
+                        <span id="rigorScore" class="text-3xl font-bold text-slate-800">--</span>
+                        <span class="text-xs text-slate-400 mb-1">/ 10</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-1.5 rounded-full mb-3 overflow-hidden">
+                        <div id="rigorBar" class="bg-emerald-500 h-full rounded-full progress-bar" style="width: 0%"></div>
+                    </div>
+                    <p class="text-xs text-slate-500">Context: <span id="rigorContext" class="font-bold">--</span></p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 relative overflow-hidden">
+                    <h3 class="text-slate-400 font-bold text-[10px] uppercase tracking-wider mb-2">Activity Impact</h3>
+                    <div class="flex items-end gap-2 mb-3">
+                        <span id="ecScore" class="text-3xl font-bold text-slate-800">--</span>
+                        <span class="text-xs text-slate-400 mb-1">/ 10</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-1.5 rounded-full mb-3 overflow-hidden">
+                        <div id="ecBar" class="bg-orange-500 h-full rounded-full progress-bar" style="width: 0%"></div>
+                    </div>
+                    <p class="text-xs text-slate-500">Level: <span id="ecContext" class="font-bold">--</span></p>
+                </div>
+
+            </div>
+
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-start gap-4">
+                <div class="bg-blue-50 p-3 rounded-full text-blue-600 mt-1">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-800 text-sm mb-1">Admissions Strategy Insight</h3>
+                    <p id="feedbackText" class="text-sm text-slate-600 leading-relaxed">
+                        Generating insight based on current metrics...
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const setText = (id, val) => document.getElementById(id).innerText = val;
+
+        document.getElementById('apOffered').addEventListener('input', (e) => setText('apOfferedVal', e.target.value + " APs"));
+        document.getElementById('apTaken').addEventListener('input', (e) => setText('apTakenVal', e.target.value + " APs"));
+        document.getElementById('roles').addEventListener('input', (e) => setText('rolesVal', e.target.value + " Roles"));
+
+        function calculateAll() {
+            // Inputs
+            const gpa = parseFloat(document.getElementById('gpa').value) || 0;
+            const sat = parseFloat(document.getElementById('sat').value) || 0;
+            const apOffered = parseInt(document.getElementById('apOffered').value);
+            const apTaken = parseInt(document.getElementById('apTaken').value);
+            const ecTier = parseInt(document.getElementById('ecTier').value);
+            const roles = parseInt(document.getElementById('roles').value);
+            
+            // Strategy
+            const majorMult = parseFloat(document.getElementById('major').value);
+            const isED = document.getElementById('isED').checked;
+            const isAthlete = document.getElementById('hookAthlete').checked;
+            const isLegacy = document.getElementById('hookLegacy').checked;
+            const isFGLI = document.getElementById('hookFGLI').checked;
+
+            // --- 1. PERCENTILE CALCS (DIALS) ---
+            // Rough approximation formulas
+            let satPercentile = 0;
+            if(sat >= 1520) satPercentile = 99;
+            else if(sat >= 1450) satPercentile = 96;
+            else if(sat >= 1350) satPercentile = 90;
+            else if(sat >= 1200) satPercentile = 75;
+            else if(sat >= 1050) satPercentile = 50;
+            else satPercentile = Math.max(1, Math.round((sat/1600)*50));
+
+            let gpaPercentile = 0;
+            if(gpa >= 4.0) gpaPercentile = 99;
+            else if(gpa >= 3.8) gpaPercentile = 90;
+            else if(gpa >= 3.5) gpaPercentile = 75;
+            else if(gpa >= 3.0) gpaPercentile = 50;
+            else gpaPercentile = Math.max(1, Math.round((gpa/4.0)*50));
+
+            // Update Dials (Rotate from -90deg to +90deg based on 0-100%)
+            // 0% = -90deg, 50% = 0deg, 100% = 90deg
+            const satDeg = -90 + (satPercentile * 1.8); 
+            const gpaDeg = -90 + (gpaPercentile * 1.8);
+            
+            document.getElementById('satNeedle').style.transform = `rotate(${satDeg}deg)`;
+            document.getElementById('gpaNeedle').style.transform = `rotate(${gpaDeg}deg)`;
+            setText('satPercentile', satPercentile);
+            setText('gpaPercentile', gpaPercentile);
+
+
+            // --- 2. MAIN METRICS ---
+            // AI
+            let rankScore = gpa >= 3.9 ? 78 : 75;
+            let aiRaw = ((gpa / 4.0) * 80) + ((sat / 1600) * 80) + rankScore;
+            let aiFinal = Math.min(Math.round(aiRaw), 240);
+            
+            // Rigor
+            let rigorRatio = apTaken / apOffered;
+            if (apOffered < 8 && rigorRatio >= 0.8) rigorRatio = 1.0; 
+            let rigorScore = Math.min((rigorRatio * 10) + (apTaken > 10 ? 1 : 0), 10).toFixed(1);
+
+            // EC
+            let ecScore = Math.min(ecTier + (roles * 0.5), 10).toFixed(1);
+
+            // Overall
+            const aiNorm = (aiFinal / 240) * 100;
+            const rigorNorm = (rigorScore / 10) * 100;
+            const ecNorm = (ecScore / 10) * 100;
+            let baseScore = (aiNorm * 0.4) + (rigorNorm * 0.3) + (ecNorm * 0.3);
+
+            let finalScore = baseScore * majorMult;
+            if (isED) finalScore += 8; 
+            if (isAthlete) finalScore += 20; 
+            if (isLegacy) finalScore += 5;   
+            if (isFGLI) finalScore += 8;     
+            finalScore = Math.min(Math.round(finalScore), 99);
+
+            // --- UPDATE REST OF UI ---
+            setText('finalScore', finalScore);
+            let verdict = "";
+            let badgeColor = "";
+            if(finalScore >= 90) { verdict = "Ivy Competitive"; badgeColor = "bg-green-100 text-green-700 border-green-200"; }
+            else if(finalScore >= 80) { verdict = "Top 50 Strong"; badgeColor = "bg-blue-100 text-blue-700 border-blue-200"; }
+            else if(finalScore >= 70) { verdict = "Target Range"; badgeColor = "bg-yellow-100 text-yellow-700 border-yellow-200"; }
+            else { verdict = "Reach / Developing"; badgeColor = "bg-slate-100 text-slate-600 border-slate-200"; }
+            
+            const badge = document.getElementById('verdictBadge');
+            badge.innerText = verdict;
+            badge.className = `inline-block mt-3 px-3 py-1 rounded-full text-xs font-semibold border ${badgeColor}`;
+
+            document.getElementById('edPill').style.display = isED ? 'flex' : 'none';
+            document.getElementById('hookPill').style.display = (isAthlete || isLegacy || isFGLI) ? 'flex' : 'none';
+
+            // Cards
+            setText('aiScore', aiFinal);
+            document.getElementById('aiBar').style.width = (aiFinal/240*100) + "%";
+            setText('rigorScore', rigorScore);
+            document.getElementById('rigorBar').style.width = (rigorScore/10*100) + "%";
+            setText('rigorContext', rigorScore >= 8 ? "Most Demanding" : rigorScore >= 5 ? "Demanding" : "Average");
+            setText('ecScore', ecScore);
+            document.getElementById('ecBar').style.width = (ecScore/10*100) + "%";
+            setText('ecContext', ecScore >= 9 ? "Nat'l Impact" : ecScore >= 7 ? "Regional" : "Local");
+
+            // Feedback
+            let insight = "";
+            if (isAthlete) insight += "<b>Recruit Status:</b> As a recruited athlete, your admissions bar is significantly different from the general pool. ";
+            else if (majorMult < 1.0) insight += "<b>Major Warning:</b> Your intended major is highly competitive, lowering your odds despite good stats. ";
+            if (aiFinal < 220 && finalScore > 85 && !isAthlete) insight += "<b>Super-Curriculars:</b> Your activities are carrying your application, compensating for slightly lower stats. ";
+            if (rigorScore < 6 && apOffered > 15) insight += "<b>Rigor Gap:</b> You are not utilizing your school's AP offerings enough. This is a red flag.";
+            if (insight === "") insight = "Your profile is well-balanced. Focus on your essays to define your unique narrative.";
+            document.getElementById('feedbackText').innerHTML = insight;
+        }
+
+        calculateAll();
+    </script>
+</body>
+</html>
